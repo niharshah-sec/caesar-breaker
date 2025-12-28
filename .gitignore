@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.pyc
+.pytest_cache/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+test_output.txt
+output.json
+
+# Dictionary file (auto-downloaded on first run)
+words.txt

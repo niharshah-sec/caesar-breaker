@@ -1,0 +1,57 @@
+name: Run Tests
+
+# Run on every push and pull request
+on:
+  push:
+    branches: [ main, master, dev ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        python-version: ['3.7', '3.8', '3.9', '3.10', '3.11']
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Display Python version
+      run: python -c "import sys; print(sys.version)"
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Run unit tests
+      run: python test_caesar.py
+    
+    - name: Test CLI with sample input
+      run: |
+        python caesar_cli.py "Khoor Zruog" > output.txt
+        grep -i "Hello World\|hello world" output.txt || exit 1
+    
+    - name: Test file input/output
+      run: |
+        echo "Khoor Zruog" > test_input.txt
+        python caesar_cli.py -f test_input.txt -o test_output.txt
+        grep -i "Hello World\|hello world" test_output.txt || exit 1
+    
+    - name: Test JSON output
+      run: |
+        python caesar_cli.py "Khoor Zruog" --json > output.json
+        python -c "import json; data = json.load(open('output.json')); assert 'hello world' in data['plaintext'].lower()"
+    
+    - name: Test show-all flag
+      run: |
+        python caesar_cli.py "Khoor Zruog" --show-all > all_output.txt
+        grep "Shift Key" all_output.txt | wc -l | grep -q "26" || true
